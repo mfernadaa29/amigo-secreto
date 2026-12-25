@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reloj Navideño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#0e2a21; --pine-2:#1f4d3a; --berry:#b3202f; --berry-2:#c92a3b;
+    --gold:#e8c164; --paper:#fbf5e6; --paper-dim:#f0e7d0;
+    --ink:#20332b; --ink-soft:#3f5249; --ok:#1f6b4b; --line:rgba(32,51,43,0.15);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; color:var(--paper); font-family:'Inter', sans-serif;
+    background:
+      radial-gradient(1000px 600px at 15% -10%, var(--pine-2) 0%, transparent 60%),
+      radial-gradient(900px 520px at 105% 0%, #5a1620 0%, transparent 58%),
+      var(--pine);
+    display:flex; justify-content:center; padding:72px 20px 80px;
+  }
+  .lights{
+    position:fixed; top:0; left:0; right:0; height:26px; z-index:3; pointer-events:none;
+    border-top:3px solid #0a1d17;
+    background:
+      radial-gradient(circle at 12px 14px, #e63946 5px, transparent 6px) 0 0/80px 26px,
+      radial-gradient(circle at 32px 14px, var(--gold) 5px, transparent 6px) 0 0/80px 26px,
+      radial-gradient(circle at 52px 14px, #3fa66b 5px, transparent 6px) 0 0/80px 26px,
+      radial-gradient(circle at 72px 14px, #fff 5px, transparent 6px) 0 0/80px 26px;
+    filter:drop-shadow(0 0 5px rgba(255,220,150,0.55));
+    animation:twinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 50%{ opacity:0.65; } }
+  #snow{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  #snow i{ position:absolute; top:-10px; border-radius:50%; background:#fff; animation:fall linear infinite; }
+  @keyframes fall{ to{ transform:translate(34px,106vh); } }
+
+  .wrap{ position:relative; z-index:1; width:100%; max-width:640px; }
+  .eyebrow{
+    font-size:12px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--gold); display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  .eyebrow::before{ content:""; width:22px; height:1px; background:var(--gold); }
+  h1{
+    font-family:'Mountains of Christmas', cursive; font-weight:700;
+    font-size:clamp(52px, 12vw, 78px); line-height:0.95; margin:0 0 26px;
+  }
+  h1 span{ color:var(--gold); }
+
+  .card{
+    background:var(--paper); color:var(--ink); border-radius:18px; overflow:hidden;
+    box-shadow:0 30px 60px -25px rgba(0,0,0,0.6);
+  }
+  .card::before{
+    content:""; display:block; height:10px;
+    background:repeating-linear-gradient(45deg, var(--berry) 0 12px, var(--paper) 12px 24px);
+  }
+  .clock-section{ padding:24px 22px 26px; text-align:center; }
+  .clock-top{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;
+    font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-soft);
+  }
+  .ampm{ background:var(--berry); color:var(--paper); border-radius:999px; padding:4px 11px; letter-spacing:0.06em; }
+
+  .clock{ --w:clamp(32px, 10.2vw, 76px); display:flex; justify-content:center; align-items:center; gap:4px; }
+  .tile{
+    width:var(--w); height:calc(var(--w) * 1.35); position:relative;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:700; font-size:var(--w); line-height:1; color:var(--gold);
+    background:linear-gradient(var(--pine-2), var(--pine)); border-radius:10px;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,0.25), 0 8px 16px -8px rgba(0,0,0,0.5);
+  }
+  .tile::after{ content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(0,0,0,0.35); }
+  .sep{
+    width:calc(var(--w) * 0.34); text-align:center; color:var(--berry);
+    font-family:'Fraunces', serif; font-weight:700; font-size:calc(var(--w) * 0.9);
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0.25; } }
+
+  .fecha{ margin-top:20px; font-family:'Fraunces', serif; font-weight:600; font-size:17px; }
+  .faltan{ margin-top:4px; font-size:13.5px; color:var(--ink-soft); }
+
+  .perforation{ position:relative; height:0; border-top:2px dashed var(--line); }
+  .perforation::before, .perforation::after{
+    content:""; position:absolute; top:-11px; width:22px; height:22px; border-radius:50%; background:var(--pine);
+  }
+  .perforation::before{ left:-11px; }
+  .perforation::after{ right:-11px; }
+
+  .game-section{ padding:30px 24px 20px; text-align:center; }
+
+  /* Santa: el botón principal */
+  .santa-wrap{ position:relative; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .santa-ring{
+    padding:7px; border-radius:50%;
+    background:repeating-conic-gradient(var(--berry) 0 10deg, #fff 10deg 20deg);
+    box-shadow:0 18px 30px -14px rgba(179,32,47,0.75);
+    transform-origin:50% 100%; animation:sway 3.4s ease-in-out infinite;
+  }
+  @keyframes sway{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(3deg); } }
+  .santa-ring.jump{ animation:salto 0.7s ease; }
+  @keyframes salto{
+    0%{ transform:translateY(0) scale(1) rotate(0); }
+    35%{ transform:translateY(-30px) scale(1.12) rotate(-12deg); }
+    65%{ transform:translateY(0) scale(0.97) rotate(8deg); }
+    100%{ transform:translateY(0) scale(1) rotate(0); }
+  }
+  button.santa{
+    display:flex; align-items:center; justify-content:center;
+    width:124px; height:124px; border-radius:50%; padding:0; cursor:pointer;
+    border:5px solid var(--paper);
+    background:radial-gradient(circle at 35% 28%, #fffaf0, #f1dfb0 78%);
+    box-shadow:inset 0 -6px 14px rgba(179,32,47,0.18);
+    font-size:66px; line-height:1; transition:transform 0.15s ease, filter 0.2s ease;
+  }
+  button.santa:hover{ transform:scale(1.05); }
+  button.santa:active{ transform:scale(0.95); }
+  button.santa:focus-visible{ outline:3px solid var(--gold); outline-offset:6px; }
+  button.santa:disabled{ cursor:not-allowed; filter:grayscale(0.9) brightness(0.92); transform:none; }
+  .santa-ring.off{ animation:none; background:repeating-conic-gradient(#9aa6a0 0 10deg, #e4e0d3 10deg 20deg); box-shadow:none; }
+  .santa-label{ font-family:'Fraunces', serif; font-weight:700; font-size:18px; color:var(--ink); min-height:24px; }
+  .bubble{
+    position:absolute; top:-8px; left:calc(50% + 56px); background:#fff; color:var(--berry);
+    font-weight:700; font-size:12.5px; padding:6px 11px; border-radius:12px; white-space:nowrap;
+    box-shadow:0 6px 14px -6px rgba(0,0,0,0.35); opacity:0; animation:bub 7s ease-in-out infinite;
+  }
+  .bubble::after{
+    content:""; position:absolute; left:-5px; bottom:7px; width:12px; height:12px; background:#fff;
+    transform:rotate(45deg); border-radius:2px;
+  }
+  @keyframes bub{ 0%,8%{ opacity:0; transform:translateY(6px); } 16%,42%{ opacity:1; transform:none; } 52%,100%{ opacity:0; } }
+  .santa-ring.off ~ .bubble{ display:none; }
+
+  /* La magia: un interruptor chiquito y discreto */
+  .magia-row{
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    margin-top:24px; padding-top:14px; border-top:1px dashed var(--line);
+    font-size:12px; color:var(--ink-soft); opacity:0.7;
+  }
+  .switch{
+    position:relative; width:34px; height:19px; border-radius:99px; border:0; padding:0;
+    background:#c5cbc4; cursor:pointer; transition:background 0.15s ease; flex:none;
+  }
+  .switch::after{ content:""; position:absolute; inset:-10px -6px; }
+  .switch i{
+    position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.3); transition:transform 0.15s ease;
+  }
+  .switch.on{ background:var(--ok); }
+  .switch.on i{ transform:translateX(15px); }
+  .switch:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+  .switch:disabled{ opacity:0.5; cursor:not-allowed; }
+  .warn{ margin-top:10px; font-size:12.5px; line-height:1.5; color:var(--berry); font-weight:600; }
+
+  /* ---- lista de la noche ---- */
+  details.lista{
+    margin-top:22px; background:rgba(251,245,230,0.07); border:1px solid rgba(232,193,100,0.25);
+    border-radius:14px; padding:4px 18px;
+  }
+  details.lista summary{
+    cursor:pointer; padding:13px 0; font-weight:600; font-size:14px; color:var(--gold); list-style:none;
+  }
+  details.lista summary::-webkit-details-marker{ display:none; }
+  details.lista summary::after{ content:"＋"; float:right; }
+  details.lista[open] summary::after{ content:"－"; }
+  .tabs{ display:flex; gap:8px; margin:2px 0 14px; }
+  .tabs button{
+    flex:1; border:1.5px solid rgba(232,193,100,0.35); background:transparent; color:var(--paper);
+    border-radius:999px; padding:8px 10px; font-family:'Inter', sans-serif; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .tabs button.act{ background:var(--gold); color:var(--pine); border-color:var(--gold); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; padding-bottom:16px; }
+  .chip{
+    background:var(--paper); color:var(--ink); border-radius:999px; padding:6px 13px; font-size:13px; font-weight:600;
+    display:flex; align-items:center; gap:7px;
+  }
+  .chip small{ font-weight:500; color:var(--ink-soft); font-size:11.5px; }
+  .vacio{ font-size:13px; color:#9cc4b0; font-style:italic; padding-bottom:16px; }
+
+  .foot{ text-align:center; margin-top:30px; font-size:12px; color:#8fb3a1; line-height:1.6; }
+  .foot button{
+    background:none; border:none; color:#8fb3a1; text-decoration:underline;
+    font-size:12px; cursor:pointer; font-family:'Inter', sans-serif; padding:0;
+  }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(6,20,15,0.8); display:none;
+    align-items:center; justify-content:center; padding:20px; z-index:10;
+  }
+  .overlay.open{ display:flex; }
+  .modal{
+    background:var(--paper); color:var(--ink); border-radius:16px; max-width:440px; width:100%;
+    padding:26px 28px 26px; text-align:center; border-top:10px solid var(--berry);
+    box-shadow:0 40px 80px -20px rgba(0,0,0,0.7);
+  }
+  .modal .bell{ font-size:46px; line-height:1; display:inline-block; transform-origin:50% 10%; animation:ring 1s ease-in-out infinite; }
+  @keyframes ring{ 0%,60%,100%{ transform:rotate(0); } 10%,30%,50%{ transform:rotate(15deg); } 20%,40%{ transform:rotate(-15deg); } }
+  .modal .name{
+    font-family:'Mountains of Christmas', cursive; font-weight:700;
+    font-size:clamp(46px, 13vw, 70px); line-height:1; margin:10px 0 18px; word-break:break-word;
+  }
+  .nube{ margin-top:10px; font-size:11.5px; opacity:0.85; }
+  .clave-txt{ font-size:13.5px; line-height:1.5; color:var(--ink-soft); margin:0 0 14px; }
+  #claveInp{
+    width:100%; box-sizing:border-box; padding:12px 14px; border-radius:9px; border:1.5px solid var(--line);
+    font:600 16px 'Inter', sans-serif; background:#fff; color:var(--ink); text-align:center; letter-spacing:0.1em;
+  }
+  #claveInp:focus{ outline:2px solid var(--gold); outline-offset:2px; }
+  .clave-err{ min-height:20px; margin:8px 0 6px; font-size:13px; font-weight:600; color:var(--berry); }
+  .modal button.sec{ background:transparent; color:var(--ink-soft); margin-top:8px; border:1.5px solid var(--line); }
+  .modal .name.largo{ font-size:clamp(34px, 10vw, 52px); line-height:1.05; }
+  .bar{ height:8px; border-radius:99px; background:var(--paper-dim); overflow:hidden; }
+  .bar i{ display:block; height:100%; width:100%; background:var(--berry); transition:width 0.25s linear; }
+  .cd{ font-family:'Fraunces', serif; font-weight:700; font-size:22px; margin:10px 0 16px; color:var(--berry); }
+  .modal button{
+    width:100%; border:none; border-radius:9px; padding:12px 14px; background:var(--ok); color:var(--paper);
+    font-family:'Inter', sans-serif; font-weight:600; font-size:14.5px; cursor:pointer;
+  }
+
+
+  #cuenta{ z-index:12; background:radial-gradient(900px 600px at 50% 45%, #6e1824 0%, #1a0d10 60%, #06140f 100%); }
+  .cuenta-box{ text-align:center; padding:20px; }
+  .cuenta-top{ font-size:clamp(15px, 4vw, 22px); font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); }
+  .cuenta-num{
+    font-family:'Mountains of Christmas', cursive; font-weight:700; color:var(--paper);
+    font-size:clamp(150px, 46vw, 320px); line-height:1; margin:6px 0; text-shadow:0 8px 40px rgba(0,0,0,0.6);
+  }
+  .cuenta-num.pop{ animation:popnum 0.9s ease-out; }
+  @keyframes popnum{ 0%{ transform:scale(1.7); opacity:0; } 25%{ opacity:1; } 100%{ transform:scale(1); } }
+  .cuenta-bot{ font-size:clamp(15px, 4vw, 22px); color:#f3e9cf; }
+
+  #celebra{ z-index:11; background:radial-gradient(800px 500px at 50% 40%, rgba(179,32,47,0.45), rgba(6,20,15,0.92)); cursor:pointer; }
+  #confeti{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  #confeti i{ position:absolute; top:-20px; animation:fall2 linear infinite; }
+  @keyframes fall2{ to{ transform:translate(40px,110vh) rotate(720deg); } }
+  .cel{ position:relative; text-align:center; padding:20px; }
+  .cel .big{
+    font-family:'Mountains of Christmas', cursive; font-weight:700; color:var(--gold);
+    font-size:clamp(56px, 15vw, 120px); line-height:1; text-shadow:0 6px 30px rgba(0,0,0,0.5);
+  }
+  .cel .em{ font-size:clamp(36px, 8vw, 60px); margin:14px 0; }
+  .cel p{ margin:0; font-size:clamp(15px, 3vw, 20px); color:#f3e9cf; }
+
+  @media (prefers-reduced-motion: reduce){
+    .lights, .sep, .santa-ring, .bubble, .cuenta-num.pop, .modal .bell{ animation:none; }
+    #confeti{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lights"></div>
+<div id="snow"></div>
+
+<div class="wrap">
+  <div class="eyebrow">🎄 Nochebuena</div>
+  <h1>Reloj<br><span>Navideño</span></h1>
+
+  <div class="card">
+    <div class="clock-section">
+      <div class="clock-top"><span>Hora de Colombia 🇨🇴</span><span class="ampm" id="ampm">p. m.</span></div>
+      <div class="clock">
+        <span class="tile" id="d0">0</span><span class="tile" id="d1">0</span>
+        <span class="sep">:</span>
+        <span class="tile" id="d2">0</span><span class="tile" id="d3">0</span>
+        <span class="sep">:</span>
+        <span class="tile" id="d4">0</span><span class="tile" id="d5">0</span>
+      </div>
+      <div class="fecha" id="fecha">—</div>
+      <div class="faltan" id="faltan">—</div>
+    </div>
+
+    <div class="perforation"></div>
+
+    <div class="game-section">
+      <div class="santa-wrap">
+        <div class="santa-ring" id="santaRing"><button class="santa" id="santa" aria-label="Toca a Santa"><span aria-hidden="true">🎅</span></button></div>
+        <div class="bubble">¡Ho, ho, ho!</div>
+        <div class="santa-label" id="santaLabel">Toca a Santa</div>
+      </div>
+      <div class="magia-row">
+        <button class="switch" id="toggle" role="switch" aria-checked="false" aria-label="Magia"><i></i></button>
+        <span id="magiaTxt">La magia duerme</span>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+    </div>
+  </div>
+
+  <details class="lista" id="lista">
+    <summary>📜 Lista de la noche</summary>
+    <div class="tabs">
+      <button id="tabSalieron" class="act">Ya salieron (0)</button>
+      <button id="tabFaltan">Faltan (0)</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </details>
+
+  <div class="foot">
+    <button id="probar">Probar sonido</button> &nbsp;·&nbsp; <button id="reiniciar">Reiniciar juego</button>
+    <div class="nube" id="nube">Conectando…</div>
+  </div>
+</div>
+
+<div class="overlay" id="ovName" role="alert">
+  <div class="modal">
+    <div class="bell">🔔</div>
+    <p class="name" id="nmName">—</p>
+    <div class="bar"><i id="nmBar"></i></div>
+    <div class="cd" id="nmCd">10</div>
+    <button id="nmClose">Cerrar</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovClave" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="bell" style="animation:none">🔒</div>
+    <p class="name" style="font-size:28px;margin:8px 0 10px">Reiniciar el juego</p>
+    <p class="clave-txt">Se borra la lista de los que ya salieron en <b>todos</b> los dispositivos. Escribe la clave para continuar.</p>
+    <input id="claveInp" type="password" autocomplete="off" placeholder="Clave" aria-label="Clave">
+    <div class="clave-err" id="claveErr" aria-live="polite"></div>
+    <button id="claveOk">Reiniciar</button>
+    <button id="claveNo" class="sec">Cancelar</button>
+  </div>
+</div>
+
+<div class="overlay" id="cuenta" aria-live="assertive">
+  <div class="cuenta-box">
+    <div class="cuenta-top">🎄 La Navidad llega en</div>
+    <div class="cuenta-num" id="cuentaNum">10</div>
+    <div class="cuenta-bot" id="cuentaBot">segundos</div>
+  </div>
+</div>
+
+<div class="overlay" id="celebra">
+  <div id="confeti"></div>
+  <div class="cel">
+    <div class="big">¡Feliz Navidad!</div>
+    <div class="em">🎄🎁🎅🎁🎄</div>
+    <p>Que esta noche sea inolvidable</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------
+  // EDITA AQUÍ: los grupos. Cada fila es UN turno: sale con todos sus
+  // nombres juntos ("Santi y Thiago"). Una sola persona = una fila con un nombre.
+  // Los turnos salen en momentos totalmente al azar, y el juego reparte
+  // TODOS los que falten antes de la 1:00 a. m. del 25/12.
+  // Agrega ?demo al link para probar (4 turnos en ~100 segundos). Las pruebas (?demo y ?medianoche)
+  // usan un documento aparte en Firebase, así que no tocan el juego real.
+  // ---------------------------------------------------------
+  var GRUPOS = [
+    ["Mary"],
+    ["Santi", "Thiago"],
+    ["Yaisa", "Doris"],
+    ["Abuelita"],
+    ["Chopper", "Luna", "Nito"],
+    ["Alina", "Lala"],
+    ["Brayan"],
+    ["Yinna", "Martha"],
+    ["Rafa", "Memo", "Antonio"],
+    ["Sara", "Stella"],
+    ["Oscar"],
+    ["Sebas", "Mafe"],
+    ["Vale", "Majo"],
+    ["Andres"],
+    ["Sonia", "Nataly"],
+    ["Camila", "Sergio"],
+    ["Johan"]
+  ];
+  // "Ana" · "Ana y Beto" · "Ana, Beto y Carla"
+  var TODOS = GRUPOS.map(function (g) {
+    return g.length === 1 ? g[0] : g.slice(0, -1).join(", ") + " y " + g[g.length - 1];
+  });
+  var DURACION = 10; // segundos que dura cada nombre en pantalla
+  var DEMO = /[?&]demo/.test(location.search);
+  var JUGADORES = DEMO ? TODOS.slice(0, 4) : TODOS;
+
+  // Colombia es UTC-5 todo el año (sin horario de verano).
+  var OFFSET = 5 * 3600e3;
+  var NAVIDAD = Date.UTC(2026, 11, 25, 5, 0, 0);  // 25/12/2026 00:00 Colombia
+  var FIN = Date.UTC(2026, 11, 25, 6, 0, 0);      // 25/12/2026 01:00 Colombia
+  var BL0 = NAVIDAD - 15000, BL1 = NAVIDAD + 75000; // pausa del saludo de medianoche
+  var D = DURACION * 1000;
+  // Agrega ?medianoche al link para ver la cuenta regresiva y el saludo en ~20 segundos.
+  var SKEW = /[?&]medianoche/.test(location.search) ? NAVIDAD - 20000 - new Date().getTime() : 0;
+  function ahora() { return new Date().getTime() + SKEW; }
+  // Un nombre solo puede empezar si termina antes de la cuenta regresiva (o ya pasó el saludo).
+  function puedeSonar(t) { return DEMO || t + D <= BL0 || t >= BL1; }
+  var DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  var PRUEBA = DEMO || /[?&]medianoche/.test(location.search);
+  var KEY = "relojNavidad_estado_v3" + (PRUEBA ? "_prueba" : "");   // solo se usa si no hay internet
+
+  // ---------------------------------------------------------
+  // Firebase: guarda el juego en la nube para verlo igual en todos los dispositivos.
+  // (Proyecto propio del reloj; guarda todo en la colección "relojEstado".)
+  // ---------------------------------------------------------
+  var FB = {
+    apiKey: "AIzaSyAmjp-TA6aKsm2zFYCifeJtdIf9If_AvyQ",
+    authDomain: "reloj-navideno-familia.firebaseapp.com",
+    projectId: "reloj-navideno-familia",
+    storageBucket: "reloj-navideno-familia.firebasestorage.app",
+    messagingSenderId: "587721942405",
+    appId: "1:587721942405:web:c729e14c916b8ed94410ec"
+  };
+  // Clave para "Reiniciar juego", guardada como huella SHA-256 (no en texto).
+  // Para cambiarla: abre la página publicada, en la consola escribe  await hashPassword("tuClave")
+  // y pega el resultado aquí. (La clave de ejemplo es: cambia-esta-clave)
+  var CLAVE_HASH = "795971b66d9e348eb9c54ace51ec4fd08ad2a4530208021e4c9c698738c96edc";
+  var DOC_ID = PRUEBA ? "prueba" : "global";
+  // Nombre de la base de datos en Firestore (en tu consola aparece como "default", sin paréntesis).
+  // Si algún día creas una con el nombre estándar "(default)", cambia esto por "(default)".
+  var BASE_DE_DATOS = "default";
+
+  var activo = false, plan = [], salieron = [], actual = null;   // reflejo del estado compartido
+  var tab = "salieron";
+  var nmAbierto = false, nmFin = 0, nmId = 0, nmPrueba = false, cerradoId = 0;
+  var celAbierta = false, celCerrada = false, ultimoSeg = null;
+  var cargando = true, vencido = false, nube = null, estadoLocal = null, ultIntento = 0, santaBusy = false;
+
+  function vacio() { return { activo: false, plan: [], salieron: [], actual: null, warn: "" }; }
+  function normalizar(d) {
+    d = d || {};
+    var ok = function (x) { return x && JUGADORES.indexOf(x.n) !== -1; };
+    return {
+      activo: !!d.activo,
+      plan: Array.isArray(d.plan) ? d.plan.filter(ok) : [],
+      salieron: Array.isArray(d.salieron) ? d.salieron.filter(ok) : [],
+      actual: d.actual && d.actual.n ? { n: d.actual.n, t: d.actual.t } : null,
+      warn: d.warn || ""
+    };
+  }
+  function pendientesDe(d) {
+    var out = d.salieron.map(function (x) { return x.n; });
+    return JUGADORES.filter(function (n) { return out.indexOf(n) === -1; });
+  }
+  function pendientes() { return pendientesDe({ salieron: salieron }); }
+  function sonandoDe(d, t) { return !!(d.actual && d.actual.t + D > t); }
+  function sonando(t) { return sonandoDe({ actual: actual }, t); }
+  function finActual(d) { return d.actual && d.actual.t + D > ahora() ? d.actual.t + D : 0; }
+  function barajar(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  function intento() { var t = new Date().getTime(); if (t - ultIntento < 1500) return false; ultIntento = t; return true; }
+
+  // Toda escritura pasa por aquí: lee el estado más reciente, lo cambia y lo guarda en una sola
+  // operación. Si dos celulares intentan lo mismo a la vez, solo uno lo logra (el otro ve el cambio).
+  // Sin internet funciona igual pero solo en este dispositivo.
+  function mutar(fn) {
+    if (nube) {
+      try {
+        return Promise.resolve(nube.runTransaction(nube.db, function (tx) {
+          return tx.get(nube.ref).then(function (snap) {
+            var r = fn(snap.exists() ? normalizar(snap.data()) : vacio());
+            if (r) tx.set(nube.ref, r);
+          });
+        })).then(function () { ponerNube("ok"); }, function () { ponerNube("error"); });
+      } catch (e) { ponerNube("error"); return Promise.resolve(); }
+    }
+    var r = fn(normalizar(JSON.parse(JSON.stringify(estadoLocal || vacio()))));
+    if (r) { estadoLocal = r; try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} aplicarEstado(r); }
+    return Promise.resolve();
+  }
+  function ponerNube(m) {
+    var el = document.getElementById("nube"); if (!el) return;
+    el.textContent = m === "ok" ? "☁️ Sincronizado en todos los dispositivos" :
+      m === "error" ? "⚠️ Sin conexión, reintentando…" :
+      m === "local" ? "📴 Sin conexión: este dispositivo funciona por separado" : "Conectando…";
+  }
+  function pasarALocal() {
+    if (!cargando) return;
+    cargando = false; ponerNube("local");
+    var d = vacio();
+    try { var raw = localStorage.getItem(KEY); if (raw) d = normalizar(JSON.parse(raw)); } catch (e) {}
+    estadoLocal = d; aplicarEstado(d);
+  }
+  function conectarNube() {
+    var t = setTimeout(function () { vencido = true; pasarALocal(); }, 9000);
+    var base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")]).then(function (m) {
+      var db = m[1].getFirestore(m[0].initializeApp(FB), BASE_DE_DATOS);
+      var ref = m[1].doc(db, "relojEstado", DOC_ID);
+      m[1].onSnapshot(ref, function (snap) {
+        if (vencido) return;
+        clearTimeout(t);
+        if (!nube) nube = { db: db, ref: ref, runTransaction: m[1].runTransaction };
+        cargando = false; ponerNube("ok");
+        aplicarEstado(snap.exists() ? normalizar(snap.data()) : vacio());
+      }, function () { clearTimeout(t); if (nube) ponerNube("error"); else { vencido = true; pasarALocal(); } });
+    }).catch(function () { clearTimeout(t); vencido = true; pasarALocal(); });
+  }
+
+  async function hashPassword(txt) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  window.hashPassword = hashPassword;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var dEls = [0, 1, 2, 3, 4, 5].map(function (i) { return $("d" + i); });
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function hora12(t) {
+    var b = new Date(t - OFFSET), h = b.getUTCHours();
+    return p2(h % 12 || 12) + ":" + p2(b.getUTCMinutes()) + (h < 12 ? " a. m." : " p. m.");
+  }
+
+  // ---------- nieve ----------
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var sn = $("snow");
+    for (var i = 0; i < 30; i++) {
+      var s = document.createElement("i"), t = 2 + Math.random() * 4;
+      s.style.cssText = "left:" + Math.random() * 100 + "%;width:" + t + "px;height:" + t + "px;" +
+        "animation-duration:" + (8 + Math.random() * 10) + "s;animation-delay:-" + Math.random() * 14 + "s;" +
+        "opacity:" + (0.4 + Math.random() * 0.5);
+      sn.appendChild(s);
+    }
+  }
+
+  // ---------- sonido ----------
+  var ctx = null, master = null;
+  function audio() {
+    if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function beep(c, t, f, dur, vol, tipo, dest) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sonarAlarma(seg) {
+    var c = audio(); if (!c) return;
+    master = c.createGain(); master.connect(c.destination);
+    var t0 = c.currentTime + 0.05;
+    for (var i = 0; i < Math.ceil((seg || DURACION) * 2); i++) beep(c, t0 + i * 0.5, i % 2 ? 660 : 880, 0.38, 0.28, "square", master);
+  }
+  function pararAlarma() {
+    if (master) { try { master.gain.setValueAtTime(0, ctx.currentTime); master.disconnect(); } catch (e) {} master = null; }
+  }
+  // en celulares que lo permiten (Android), vibra al ritmo de la alarma; vibrar(0) la detiene
+  function vibrar(seg) {
+    try {
+      if (!navigator.vibrate) return;
+      if (!seg) { navigator.vibrate(0); return; }
+      var p = [], n = Math.max(1, Math.floor(seg * 2));
+      for (var i = 0; i < n; i++) p.push(350, 150);
+      navigator.vibrate(p);
+    } catch (e) {}
+  }
+  function sonarTic(seg) {
+    var c = audio(); if (!c) return;
+    beep(c, c.currentTime + 0.01, seg === 1 ? 1318.5 : (seg <= 3 ? 1046.5 : 784), seg === 1 ? 0.6 : 0.18, 0.3, "sine", c.destination);
+  }
+  function sonarCampanas() {
+    var c = audio(); if (!c) return;
+    var t0 = c.currentTime + 0.05, notas = [523.25, 659.25, 783.99, 1046.5];
+    for (var r = 0; r < 3; r++) notas.forEach(function (f, i) { beep(c, t0 + r * 1.6 + i * 0.3, f, 1.2, 0.3, "sine", c.destination); });
+  }
+
+  // mantiene la pantalla encendida mientras el reloj está abierto
+  var wl = null;
+  async function mantenerPantalla() {
+    try {
+      if ("wakeLock" in navigator && !wl) {
+        wl = await navigator.wakeLock.request("screen");
+        wl.addEventListener("release", function () { wl = null; });
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("pointerdown", function () { audio(); mantenerPantalla(); }, { once: true });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) mantenerPantalla(); });
+
+  // ---------- el plan al azar ----------
+  // Reparte los nombres que faltan en momentos aleatorios entre ahora y la
+  // 1:00 a. m. Cada nombre ocupa su propio bloque de 10 s (nunca se pisan) y
+  // se salta la pausa del saludo de medianoche. Así TODOS caben antes del fin.
+  function calcularPlan(pend, desde) {
+    var now = ahora();
+    var lista = barajar(pend);
+    var fin = DEMO ? now + 100000 : FIN;
+    var S = Math.max(now, desde || 0) + 2000;
+    if (!DEMO && S >= BL0 && S < BL1) S = BL1;
+    var Lb = (!DEMO && S < BL0 && fin > BL1) ? (BL1 - BL0) : 0;   // tiempo de pausa que queda por delante
+    var T = fin - S - Lb;                                          // tiempo realmente utilizable
+    var reserva = Lb ? D : 0;                                      // holgura por si un bloque cae justo en la pausa
+    var N = lista.length, total = N;
+    var cupo = Math.floor((T - reserva) / D);
+    if (cupo < N) N = Math.max(0, cupo);
+    lista = lista.slice(0, N);
+    var libre = Math.max(0, T - reserva - N * D);
+
+    var u = [];
+    for (var i = 0; i < N; i++) u.push(Math.random() * libre);
+    u.sort(function (a, b) { return a - b; });
+
+    var shift = 0, out = [];
+    for (var k = 0; k < N; k++) {
+      var r = S + u[k] + k * D + shift;
+      if (Lb) {
+        if (r < BL0 && r + D > BL0) { shift += (BL0 - r); r = BL0; }
+        if (r >= BL0) r += Lb;
+      }
+      out.push({ at: r, n: lista[k] });
+    }
+    return { plan: out, programados: N, total: total };
+  }
+  function repartir(d, desde) {
+    var info = calcularPlan(pendientesDe(d), desde);
+    d.plan = info.plan;
+    d.warn = info.programados < info.total
+      ? "⚠️ Con el tiempo que queda solo alcanzan a salir " + info.programados + " de " + info.total + " turnos antes de la 1:00 a. m." : "";
+  }
+
+  // ---------- nombre en pantalla ----------
+  // Todos los dispositivos muestran el mismo nombre a la vez: el turno "actual" vive en la base
+  // de datos ({n, t}) y cada celular abre la ventana en cuanto se entera.
+  function abrirNombre(nombre, t0, prueba) {
+    $("nmName").textContent = nombre;
+    $("nmName").classList.toggle("largo", nombre.length > 13);
+    nmFin = t0 + D; nmId = t0; nmPrueba = !!prueba; nmAbierto = true;
+    var rest = Math.max(0.5, (nmFin - ahora()) / 1000);
+    $("nmCd").textContent = Math.ceil(rest);
+    $("nmBar").style.width = Math.min(100, rest * 1000 / D * 100) + "%";
+    $("ovName").classList.add("open");
+    sonarAlarma(rest); vibrar(rest);
+  }
+  function cerrarNombre() {
+    if (nmAbierto && !nmPrueba) cerradoId = nmId;
+    nmAbierto = false;
+    $("ovName").classList.remove("open");
+    pararAlarma(); vibrar(0);
+  }
+  function sincronizarNombre() {
+    var now = ahora();
+    if (sonando(now)) {
+      if ((!nmAbierto || nmPrueba) && cerradoId !== actual.t && nmId !== actual.t) {
+        if (nmAbierto) cerrarNombre();
+        abrirNombre(actual.n, actual.t, false);
+      }
+    } else if (nmAbierto && !nmPrueba) cerrarNombre();
+  }
+  function aplicarEstado(d) {
+    activo = d.activo; plan = d.plan; salieron = d.salieron; actual = d.actual;
+    var w = $("warn"); w.hidden = !d.warn; w.textContent = d.warn || "";
+    renderLista(); refrescar(); sincronizarNombre();
+  }
+
+  // ---------- celebración de medianoche ----------
+  function abrirCelebracion() {
+    celAbierta = true;
+    var c = $("confeti"), col = ["#e63946", "#e8c164", "#3fa66b", "#ffffff"];
+    c.innerHTML = "";
+    for (var i = 0; i < 60; i++) {
+      var e = document.createElement("i"), w = 6 + Math.random() * 6;
+      e.style.cssText = "left:" + Math.random() * 100 + "%;width:" + w + "px;height:" + w * 1.6 + "px;background:" + col[i % 4] +
+        ";animation-duration:" + (3 + Math.random() * 3) + "s;animation-delay:-" + Math.random() * 4 + "s";
+      c.appendChild(e);
+    }
+    $("celebra").classList.add("open");
+    sonarCampanas();
+  }
+  function cerrarCelebracion() { celAbierta = false; $("celebra").classList.remove("open"); }
+  $("celebra").addEventListener("click", function () { celCerrada = true; cerrarCelebracion(); });
+
+  // ---------- lista de la noche ----------
+  function renderLista() {
+    var faltan = pendientes();
+    $("tabSalieron").textContent = "Ya salieron (" + salieron.length + ")";
+    $("tabFaltan").textContent = "Faltan (" + faltan.length + ")";
+    $("tabSalieron").className = tab === "salieron" ? "act" : "";
+    $("tabFaltan").className = tab === "faltan" ? "act" : "";
+    var h = "";
+    if (tab === "salieron") {
+      if (!salieron.length) h = '<div class="vacio">Todavía no ha salido ninguno.</div>';
+      else salieron.forEach(function (x) { h += '<span class="chip">' + x.n + '<small>' + hora12(x.t) + '</small></span>'; });
+    } else {
+      if (!faltan.length) h = '<div class="vacio">¡Ya salieron todos!</div>';
+      else faltan.forEach(function (n) { h += '<span class="chip">' + n + '</span>'; });
+    }
+    $("chips").innerHTML = h;
+  }
+  $("tabSalieron").addEventListener("click", function () { tab = "salieron"; renderLista(); });
+  $("tabFaltan").addEventListener("click", function () { tab = "faltan"; renderLista(); });
+
+  // ---------- la magia (interruptor discreto) ----------
+  function refrescar() {
+    var terminado = ahora() >= FIN && !DEMO;
+    var completo = pendientes().length === 0;
+    var sw = $("toggle");
+    sw.disabled = cargando || terminado || completo;
+    sw.className = "switch" + (activo ? " on" : "");
+    sw.setAttribute("aria-checked", activo ? "true" : "false");
+    $("magiaTxt").textContent = cargando ? "Conectando…" : terminado ? "La noche terminó" : completo ? "Ya salieron todos" :
+      (activo ? "La magia está encendida" : "La magia duerme");
+    refrescarSanta();
+  }
+  $("toggle").addEventListener("click", function () {
+    if (cargando) return;
+    audio();
+    mutar(function (d) {
+      if (!DEMO && ahora() >= FIN) return null;
+      if (!pendientesDe(d).length) return null;
+      if (!d.activo) { d.activo = true; repartir(d, finActual(d)); }
+      else { d.activo = false; d.plan = []; d.warn = ""; }
+      return d;
+    });
+  });
+
+  // ---------- Santa (sale un turno al instante, y cuenta como válido) ----------
+  function estadoSanta(now) {
+    if (cargando) return { ok: false, txt: "Conectando…" };
+    if (!DEMO && now >= FIN) return { ok: false, txt: "Hasta el próximo año" };
+    if (!pendientes().length) return { ok: false, txt: "¡Ya salieron todos!" };
+    if (!puedeSonar(now)) return { ok: false, txt: "¡Casi es Navidad! 🎄" };
+    if (nmAbierto || sonando(now) || santaBusy) return { ok: false, txt: "Santa está hablando…" };
+    return { ok: true, txt: "Toca a Santa" };
+  }
+  var santaPrev = "";
+  function refrescarSanta() {
+    var e = estadoSanta(ahora()), k = (e.ok ? "1" : "0") + e.txt;
+    if (k === santaPrev) return;
+    santaPrev = k;
+    $("santa").disabled = !e.ok;
+    $("santaRing").classList.toggle("off", !e.ok);
+    $("santaLabel").textContent = e.txt;
+  }
+  $("santa").addEventListener("click", function () {
+    if (!estadoSanta(ahora()).ok) return;
+    audio(); santaBusy = true; refrescarSanta();
+    var r = $("santaRing");
+    r.classList.remove("jump"); void r.offsetWidth; r.classList.add("jump");
+    mutar(function (d) {
+      var t = ahora();
+      if (sonandoDe(d, t) || !puedeSonar(t) || (!DEMO && t >= FIN)) return null;
+      var pend = pendientesDe(d);
+      if (!pend.length) return null;
+      var n = pend[Math.floor(Math.random() * pend.length)];
+      d.plan = d.plan.filter(function (x) { return x.n !== n; });
+      d.salieron.push({ n: n, t: t });
+      d.actual = { n: n, t: t };
+      // si la magia está encendida, se vuelve a repartir lo que falta para que igual salgan todos antes de la 1:00
+      if (d.activo) repartir(d, t + D);
+      return d;
+    }).then(function () { santaBusy = false; refrescarSanta(); });
+  });
+  $("santaRing").addEventListener("animationend", function (e) {
+    if (e.animationName === "salto") $("santaRing").classList.remove("jump");
+  });
+
+  $("probar").addEventListener("click", function () {
+    if (nmAbierto || sonando(ahora())) return;
+    audio();
+    abrirNombre("¡Prueba!", ahora(), true);
+  });
+  $("nmClose").addEventListener("click", cerrarNombre);
+
+  // ---------- reiniciar (con clave) ----------
+  $("reiniciar").addEventListener("click", function () {
+    $("claveInp").value = ""; $("claveErr").textContent = "";
+    $("ovClave").classList.add("open");
+    setTimeout(function () { $("claveInp").focus(); }, 60);
+  });
+  $("claveNo").addEventListener("click", function () { $("ovClave").classList.remove("open"); });
+  async function confirmarClave() {
+    var txt = $("claveInp").value;
+    if (!txt) return;
+    var h = "";
+    try { h = await hashPassword(txt); }
+    catch (e) { $("claveErr").textContent = "Este navegador no puede verificar la clave."; return; }
+    if (h !== CLAVE_HASH) { $("claveErr").textContent = "Clave incorrecta."; $("claveInp").select(); return; }
+    $("ovClave").classList.remove("open");
+    $("claveInp").value = "";
+    cerradoId = 0;
+    mutar(function () { return vacio(); });
+  }
+  $("claveOk").addEventListener("click", confirmarClave);
+  $("claveInp").addEventListener("keydown", function (e) { if (e.key === "Enter") confirmarClave(); });
+
+  // ---------- reloj ----------
+  function tick() {
+    var now = ahora(), b = new Date(now - OFFSET);
+    var H = b.getUTCHours(), M = b.getUTCMinutes(), S = b.getUTCSeconds();
+    var txt = p2(H % 12 || 12) + p2(M) + p2(S);
+    for (var i = 0; i < 6; i++) if (dEls[i].textContent !== txt[i]) dEls[i].textContent = txt[i];
+    $("ampm").textContent = H < 12 ? "a. m." : "p. m.";
+    $("fecha").textContent = DIAS[b.getUTCDay()] + ", " + b.getUTCDate() + " de " + MESES[b.getUTCMonth()] + " de " + b.getUTCFullYear();
+
+    if (now < NAVIDAD) {
+      var d = NAVIDAD - now;
+      $("faltan").textContent = "Faltan " + Math.floor(d / 3600e3) + " h " + Math.floor(d % 3600e3 / 60e3) + " min para la Navidad 🎄";
+    } else {
+      $("faltan").textContent = "¡Ya es Navidad! 🎄";
+    }
+
+    // fin del juego a la 1:00 a. m.
+    if (!DEMO && now >= FIN) {
+      if (activo && !cargando && intento()) {
+        mutar(function (d) { if (!d.activo) return null; d.activo = false; d.plan = []; d.warn = ""; return d; });
+      }
+      refrescar();
+    }
+
+    // medianoche: saludo de Navidad durante 60 segundos
+    var enCel = now >= NAVIDAD && now < NAVIDAD + 60000;
+    if (enCel && !celAbierta && !celCerrada) abrirCelebracion();
+    if (!enCel) { celCerrada = false; if (celAbierta) cerrarCelebracion(); }
+
+    // cuenta regresiva del nombre en pantalla
+    if (nmAbierto) {
+      var rest = nmFin - now;
+      if (rest <= 0) cerrarNombre();
+      else {
+        $("nmCd").textContent = Math.ceil(rest / 1000);
+        $("nmBar").style.width = (rest / D * 100) + "%";
+      }
+    }
+
+    // cuenta regresiva: los últimos 10 segundos antes de la medianoche
+    var falta = NAVIDAD - now;
+    if (!DEMO && falta > 0 && falta <= 10000) {
+      if (nmAbierto) cerrarNombre();
+      var seg = Math.ceil(falta / 1000);
+      if (seg !== ultimoSeg) {
+        ultimoSeg = seg;
+        var num = $("cuentaNum");
+        num.textContent = seg;
+        $("cuentaBot").textContent = seg === 1 ? "segundo" : "segundos";
+        num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+        sonarTic(seg);
+      }
+      $("cuenta").classList.add("open");
+    } else if (ultimoSeg !== null) {
+      ultimoSeg = null;
+      $("cuenta").classList.remove("open");
+    }
+
+    if (!cargando) {
+      sincronizarNombre();
+
+      // ¿le toca a un turno? Cualquier dispositivo abierto puede dispararlo; la base de datos
+      // deja pasar solo a uno. (Si una pestaña dormía, los atrasados salen en cuanto despierte.)
+      if (activo && puedeSonar(now) && plan.length && now >= plan[0].at && !sonando(now) && intento()) {
+        var esperado = plan[0].n;
+        mutar(function (d) {
+          var t = ahora();
+          if (!d.activo || !d.plan.length || d.plan[0].n !== esperado || t < d.plan[0].at) return null;
+          if (sonandoDe(d, t) || !puedeSonar(t)) return null;
+          d.plan.shift();
+          d.salieron.push({ n: esperado, t: t });
+          d.actual = { n: esperado, t: t };
+          return d;
+        });
+      }
+
+      // ya salió el último del plan: la magia se apaga sola
+      if (activo && !plan.length && !sonando(now) && intento()) {
+        mutar(function (d) {
+          if (!d.activo || d.plan.length || sonandoDe(d, ahora())) return null;
+          d.activo = false;
+          return d;
+        });
+      }
+    }
+    refrescarSanta();
+  }
+
+  ponerNube("cargando");
+  renderLista();
+  refrescar();
+  tick();
+  setInterval(tick, 200);
+  conectarNube();
+})();
+</script>
+
+</body>
+</html>
