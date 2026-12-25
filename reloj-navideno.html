@@ -727,6 +727,7 @@
     if (!pendientes().length) return { ok: false, txt: "¡Ya salieron todos!" };
     if (!puedeSonar(now)) return { ok: false, txt: "¡Casi es Navidad! 🎄" };
     if (nmAbierto || sonando(now) || santaBusy) return { ok: false, txt: "Santa está hablando…" };
+    if (!activo) return { ok: false, txt: "Santa duerme 💤" };
     return { ok: true, txt: "Toca a Santa" };
   }
   var santaPrev = "";
@@ -745,7 +746,7 @@
     r.classList.remove("jump"); void r.offsetWidth; r.classList.add("jump");
     mutar(function (d) {
       var t = ahora();
-      if (sonandoDe(d, t) || !puedeSonar(t) || (!DEMO && t >= FIN)) return null;
+      if (!d.activo || sonandoDe(d, t) || !puedeSonar(t) || (!DEMO && t >= FIN)) return null;
       var pend = pendientesDe(d);
       if (!pend.length) return null;
       var n = pend[Math.floor(Math.random() * pend.length)];
