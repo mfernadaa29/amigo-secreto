@@ -728,7 +728,7 @@
     if (!puedeSonar(now)) return { ok: false, txt: "¡Casi es Navidad! 🎄" };
     if (nmAbierto || sonando(now) || santaBusy) return { ok: false, txt: "Santa está hablando…" };
     if (!activo) return { ok: false, txt: "Santa duerme 💤" };
-    return { ok: true, txt: "Toca a Santa" };
+    return { ok: true, txt: "" };
   }
   var santaPrev = "";
   function refrescarSanta() {
